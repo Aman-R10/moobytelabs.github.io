@@ -1,0 +1,41 @@
+[
+  {
+    "id": "quilldrop",
+    "name": "Quilldrop: Daily Quotes",
+    "type": "app",
+    "status": "In Testing",
+    "description": "A minimalist dark-themed daily quotes app with offline storage, home screen widgets, and curated wisdom.",
+    "icon": "quilldrop/icon.png",
+    "emojiFallback": "🪶",
+    "storeLabel": "Google Play",
+    "storeUrl": "",
+    "privacyUrl": "quilldrop/privacy.html",
+    "termsUrl": "quilldrop/terms.html"
+  },
+  {
+    "id": "alarm-app",
+    "name": "Wake & Routine Alarm",
+    "type": "app",
+    "status": "In Development",
+    "description": "A local-first alarm clock with wake-up missions, streaks, badges, and progress analytics.",
+    "icon": "alarm-app/icon.png",
+    "emojiFallback": "⏰",
+    "storeLabel": "Coming Soon",
+    "storeUrl": "",
+    "privacyUrl": "alarm-app/privacy.html",
+    "termsUrl": "alarm-app/terms.html"
+  },
+  {
+    "id": "panda-ronin",
+    "name": "Panda Ronin",
+    "type": "game",
+    "status": "In Development",
+    "description": "A low-poly 3D action game starring a chubby panda ronin battling whimsical yōkai across cherry blossom landscapes.",
+    "icon": "panda-ronin/icon.png",
+    "emojiFallback": "🐼",
+    "storeLabel": "Coming Soon",
+    "storeUrl": "",
+    "privacyUrl": "panda-ronin/privacy.html",
+    "termsUrl": "panda-ronin/terms.html"
+  }
+]
