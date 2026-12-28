@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MooByte Labs — Minimalist Apps & Cozy Games</title>
+  <meta name="description" content="Independent solo developer studio crafting minimalist, offline-first apps and cozy games on Google Play." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ink: '#111111',
+            muted: '#666666',
+            surface: '#FAFAFA',
+            line: '#EAEAEA',
+          },
+          boxShadow: {
+            'card': '0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.02)',
+            'card-hover': '0 12px 32px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03)',
+            'icon': '0 6px 18px rgba(0, 0, 0, 0.06)',
+            'pill': '0 2px 8px rgba(0, 0, 0, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtle radial dot grid background inspired by modern indie dev studios */
+    body {
+      background-color: #FAFAFA;
+      background-image: radial-gradient(#E5E5E5 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Smooth card filtering & entrance transitions */
+    .project-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  opacity 0.25s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: #D4D4D4;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .project-card.is-hidden {
+      display: none;
+    }
+
+    .project-card.is-entering {
+      animation: cardFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Subtle pulse highlight when jumping from a hero icon to a card */
+    .card-highlight {
+      animation: highlightPulse 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes highlightPulse {
+      0% { box-shadow: 0 0 0 0 rgba(17, 17, 17, 0.28); border-color: #111111; }
+      50% { box-shadow: 0 0 0 6px rgba(17, 17, 17, 0.08); border-color: #111111; }
+      100% { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); border-color: #EAEAEA; }
+    }
+
+    /* Hero icon floating micro-interaction */
+    .hero-icon-btn {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .hero-icon-btn:hover {
+      transform: translateY(-6px) scale(1.06);
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Toast notification animation */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans text-ink selection:bg-ink selection:text-white">
+
+  <!-- Sticky Glassmorphism Header -->
+  <header class="sticky top-0 z-50 w-full border-b border-line/80 bg-[#FAFAFA]/75 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <!-- Left: Brand Wordmark + Spotted Cow SVG -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-8 h-8 rounded-xl bg-white border border-line flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <!-- Minimalist Black & White Spotted Cow Icon -->
+          <svg viewBox="0 0 36 36" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Ears -->
+            <ellipse cx="6.5" cy="14" rx="3.5" ry="2.2" transform="rotate(-18 6.5 14)" fill="#111111"/>
+            <ellipse cx="29.5" cy="14" rx="3.5" ry="2.2" transform="rotate(18 29.5 14)" fill="#111111"/>
+            <!-- Horns -->
+            <path d="M11 10.5C9.5 7.5 10.5 5.5 12.2 6" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+            <path d="M25 10.5C26.5 7.5 25.5 5.5 23.8 6" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+            <!-- Head Base (White) -->
+            <rect x="8" y="9.5" width="20" height="19" rx="8.5" fill="#FFFFFF" stroke="#111111" stroke-width="2.2"/>
+            <!-- Cow Spot (Black) -->
+            <path d="M19.5 9.8C24.2 10 27.6 12.8 27.8 17.5C25.5 17.8 23.2 16.9 22 14.8C20.9 13 20.3 11.4 19.5 9.8Z" fill="#111111"/>
+            <!-- Eyes -->
+            <circle cx="14" cy="17.8" r="1.7" fill="#111111"/>
+            <circle cx="22" cy="17.8" r="1.7" fill="#111111"/>
+            <!-- Snout -->
+            <rect x="11" y="21.5" width="14" height="7" rx="3.5" fill="#F2F2F2" stroke="#111111" stroke-width="1.8"/>
+            <circle cx="15.5" cy="25" r="1.2" fill="#111111"/>
+            <circle cx="20.5" cy="25" r="1.2" fill="#111111"/>
+          </svg>
+        </span>
+        <span class="font-display font-bold text-[15px] sm:text-base tracking-tight text-ink">
+          MooByte Labs
+        </span>
+      </a>
+
+      <!-- Right: ONLY Two Clean Links (Games & Apps + Contact) -->
+      <nav class="flex items-center gap-1 sm:gap-2" aria-label="Primary Navigation">
+        <a href="#projects" class="px-3.5 py-2 rounded-full text-sm font-medium text-muted hover:text-ink hover:bg-black/[0.04] transition-colors">
+          Games &amp; Apps
+        </a>
+        <a href="#contact" class="px-4 py-2 rounded-full text-sm font-medium bg-ink text-white hover:bg-[#2A2A2A] shadow-sm transition-colors">
+          Contact
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1 w-full">
+
+    <!-- Hero Section (Centered, Spacious, Clean) -->
+    <section class="max-w-3xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-12 sm:pb-16 text-center">
+      <!-- Centered Mascot Badge -->
+      <div class="inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-[28px] bg-white border border-line shadow-card mb-7">
+        <svg viewBox="0 0 64 64" class="w-14 h-14 sm:w-16 sm:h-16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MooByte Labs Cow Mascot">
+          <!-- Ears -->
+          <ellipse cx="12" cy="24" rx="7" ry="4.2" transform="rotate(-18 12 24)" fill="#111111"/>
+          <ellipse cx="52" cy="24" rx="7" ry="4.2" transform="rotate(18 52 24)" fill="#111111"/>
+          <!-- Inner Ear Accent -->
+          <ellipse cx="12.5" cy="24.2" rx="3.5" ry="1.8" transform="rotate(-18 12.5 24.2)" fill="#444444"/>
+          <ellipse cx="51.5" cy="24.2" rx="3.5" ry="1.8" transform="rotate(18 51.5 24.2)" fill="#444444"/>
+          <!-- Little Horns -->
+          <path d="M20 18C17.5 12.5 19.5 9.2 22.5 10" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M44 18C46.5 12.5 44.5 9.2 41.5 10" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Head Base -->
+          <rect x="14" y="16.5" width="36" height="33" rx="15" fill="#FFFFFF" stroke="#111111" stroke-width="3.4"/>
+          <!-- Signature Black Spots -->
+          <path d="M35.5 17C43.5 17.2 49.4 22.4 49.8 30.8C45.8 31.3 41.8 29.6 39.8 25.8C38 22.5 36.8 19.6 35.5 17Z" fill="#111111"/>
+          <ellipse cx="21" cy="34.5" rx="3.6" ry="5" transform="rotate(-12 21 34.5)" fill="#111111" fill-opacity="0.12"/>
+          <!-- Eyes -->
+          <circle cx="25" cy="31" r="2.8" fill="#111111"/>
+          <circle cx="39" cy="31" r="2.8" fill="#111111"/>
+          <circle cx="26" cy="30" r="0.9" fill="#FFFFFF"/>
+          <circle cx="40" cy="30" r="0.9" fill="#FFFFFF"/>
+          <!-- Snout -->
+          <rect x="19" y="38.5" width="26" height="12.5" rx="6.25" fill="#F4F4F4" stroke="#111111" stroke-width="2.8"/>
+          <circle cx="27" cy="44.8" r="2.1" fill="#111111"/>
+          <circle cx="37" cy="44.8" r="2.1" fill="#111111"/>
+        </svg>
+      </div>
+
+      <!-- Display Headline -->
+      <h1 class="font-display font-extrabold text-4xl sm:text-6xl tracking-[-0.04em] text-ink leading-[1.08]">
+        MooByte Labs
+      </h1>
+
+      <!-- Short Tagline -->
+      <p class="mt-4 text-base sm:text-lg text-muted max-w-md mx-auto leading-relaxed">
+        Crafting minimalist apps and cozy games by a solo developer.
+      </p>
+
+      <!-- Sleek Interactive Hero App & Game Icon Row -->
+      <div class="mt-10 flex items-center justify-center gap-3.5 sm:gap-5 flex-wrap" role="group" aria-label="Featured App and Game Icons">
+
+        <!-- Icon 1: Quilldrop -->
+        <button type="button" data-target="card-quilldrop" title="Quilldrop: Daily Quotes" class="hero-icon-btn w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] bg-[#FFFBEB] border border-[#F3E4B5] shadow-icon flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-ink/20">
+          <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M27.5 7.5C21.5 8 15 12.2 12.5 18.8L10 25.5L16.7 23C23.3 20.5 27.5 14 27.5 7.5Z" fill="#D9B66F" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M10 25.5L21 14.5" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M8 28.5H16" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Icon 2: Panda Ronin -->
+        <button type="button" data-target="card-panda-ronin" title="Panda Ronin" class="hero-icon-btn w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] bg-[#F2F7F3] border border-[#DCE8DE] shadow-icon flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-ink/20">
+          <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ears -->
+            <circle cx="11" cy="12" r="3.5" fill="#111111"/>
+            <circle cx="25" cy="12" r="3.5" fill="#111111"/>
+            <!-- Head -->
+            <circle cx="18" cy="19" r="9.5" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+            <!-- Ronin Headband -->
+            <path d="M9 16.5C14 15.2 22 15.2 27 16.5" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Eye patches -->
+            <ellipse cx="14.2" cy="20.5" rx="2.6" ry="2.2" transform="rotate(-15 14.2 20.5)" fill="#111111"/>
+            <ellipse cx="21.8" cy="20.5" rx="2.6" ry="2.2" transform="rotate(15 21.8 20.5)" fill="#111111"/>
+            <!-- Nose -->
+            <ellipse cx="18" cy="23.5" rx="1.6" ry="1.1" fill="#111111"/>
+          </svg>
+        </button>
+
+        <!-- Icon 3: Zen Alarm & Routine -->
+        <button type="button" data-target="card-zen-alarm" title="Zen Alarm & Routine" class="hero-icon-btn w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] bg-[#EFF6FF] border border-[#D8E7FE] shadow-icon flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-ink/20">
+          <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9.5 11.5L13 8.5M26.5 11.5L23 8.5" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="18" cy="19" r="9" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+            <path d="M18 14.2V19L21.2 21" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12.5 26.8L11 29M23.5 26.8L25 29" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Icon 4: Mushroom Odyssey -->
+        <button type="button" data-target="card-mushroom" title="Mushroom Odyssey" class="hero-icon-btn w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] bg-[#FEF2F2] border border-[#F9DFDF] shadow-icon flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-ink/20">
+          <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stem -->
+            <path d="M14 20.5H22V25.5C22 27.1569 20.6569 28.5 19 28.5H17C15.3431 28.5 14 27.1569 14 25.5V20.5Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+            <!-- Cap -->
+            <path d="M7.5 19.5C7.5 12.8 12.2 8.5 18 8.5C23.8 8.5 28.5 12.8 28.5 19.5C28.5 20.6 27.6 21.5 26.5 21.5H9.5C8.4 21.5 7.5 20.6 7.5 19.5Z" fill="#E11D48" stroke="#111111" stroke-width="1.8"/>
+            <!-- Dots -->
+            <circle cx="14" cy="14.5" r="2.1" fill="#FFFFFF"/>
+            <circle cx="22.5" cy="15.8" r="1.7" fill="#FFFFFF"/>
+            <circle cx="18.2" cy="11.8" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- Projects Grid & Segmented Filter Section -->
+    <section id="projects" class="max-w-5xl mx-auto px-5 sm:px-8 pb-24 scroll-mt-24">
+
+      <!-- Centered Segmented Pill Filter Control -->
+      <div class="flex justify-center mb-10">
+        <div class="inline-flex items-center p-1 rounded-full bg-white border border-line shadow-sm" role="tablist" aria-label="Filter projects">
+          <button type="button" role="tab" aria-selected="true" data-filter="all" class="filter-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 bg-ink text-white shadow-pill">
+            All (4)
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-filter="app" class="filter-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 text-muted hover:text-ink">
+            Apps (2)
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-filter="game" class="filter-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 text-muted hover:text-ink">
+            Games (2)
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive 2-Column Project Cards Grid -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Card 1: Quilldrop: Daily Quotes (App) -->
+        <article id="card-quilldrop" data-category="app" class="project-card bg-white border border-line rounded-3xl p-7 shadow-card flex flex-col justify-between">
+          <div>
+            <!-- Top Row: Icon + Status Badge -->
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-12 h-12 rounded-2xl bg-[#FFFBEB] border border-[#F3E4B5] flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M27.5 7.5C21.5 8 15 12.2 12.5 18.8L10 25.5L16.7 23C23.3 20.5 27.5 14 27.5 7.5Z" fill="#D9B66F" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M10 25.5L21 14.5" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M8 28.5H16" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#ECFDF5] text-[#047857] border border-[#D1FAE5]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                Live on Play Store
+              </span>
+            </div>
+
+            <!-- Title & Description -->
+            <h2 class="font-display font-bold text-xl tracking-tight text-ink">
+              Quilldrop: Daily Quotes
+            </h2>
+            <p class="mt-2.5 text-[15px] text-muted leading-relaxed">
+              An offline-first daily quote companion featuring curated wisdom, custom home screen widgets, and distraction-free reading streaks.
+            </p>
+          </div>
+
+          <!-- Action Button + Legal Links -->
+          <div class="mt-7 pt-5 border-t border-line/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <a href="https://play.google.com/store" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium bg-ink text-white hover:bg-[#2A2A2A] transition-colors shadow-sm">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
+                <path d="M3 2.5v19l15-9.5L3 2.5z"/>
+              </svg>
+              Play Store
+            </a>
+            <div class="flex items-center justify-center sm:justify-end gap-2 text-xs text-muted">
+              <a href="quilldrop/privacy.html" class="hover:text-ink underline decoration-line underline-offset-4 transition-colors">Privacy Policy</a>
+              <span aria-hidden="true">·</span>
+              <a href="quilldrop/terms.html" class="hover:text-ink underline decoration-line underline-offset-4 transition-colors">Terms of Service</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Panda Ronin (Game) -->
+        <article id="card-panda-ronin" data-category="game" class="project-card bg-white border border-line rounded-3xl p-7 shadow-card flex flex-col justify-between">
+          <div>
+            <!-- Top Row: Icon + Status Badge -->
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-12 h-12 rounded-2xl bg-[#F2F7F3] border border-[#DCE8DE] flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="11" cy="12" r="3.5" fill="#111111"/>
+                  <circle cx="25" cy="12" r="3.5" fill="#111111"/>
+                  <circle cx="18" cy="19" r="9.5" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+                  <path d="M9 16.5C14 15.2 22 15.2 27 16.5" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"/>
+                  <ellipse cx="14.2" cy="20.5" rx="2.6" ry="2.2" transform="rotate(-15 14.2 20.5)" fill="#111111"/>
+                  <ellipse cx="21.8" cy="20.5" rx="2.6" ry="2.2" transform="rotate(15 21.8 20.5)" fill="#111111"/>
+                  <ellipse cx="18" cy="23.5" rx="1.6" ry="1.1" fill="#111111"/>
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
+                In Development
+              </span>
+            </div>
+
+            <!-- Title & Description -->
+            <h2 class="font-display font-bold text-xl tracking-tight text-ink">
+              Panda Ronin
+            </h2>
+            <p class="mt-2.5 text-[15px] text-muted leading-relaxed">
+              A low-poly 3D action game starring a chubby panda ronin wandering bamboo shrines and battling mischievous yōkai.
+            </p>
+          </div>
+
+          <!-- Action Button + Legal Links -->
+          <div class="mt-7 pt-5 border-t border-line/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <span class="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-medium bg-[#F4F4F5] text-ink border border-line select-none">
+              Coming Soon
+            </span>
+            <div class="flex items-center justify-center sm:justify-end gap-2 text-xs text-muted">
+              <a href="panda-ronin/privacy.html" class="hover:text-ink underline decoration-line underline-offset-4 transition-colors">Privacy Policy</a>
+              <span aria-hidden="true">·</span>
+              <a href="panda-ronin/terms.html" class="hover:text-ink underline decoration-line underline-offset-4 transition-colors">Terms of Service</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Zen Alarm & Routine (App) -->
+        <article id="card-zen-alarm" data-category="app" class="project-card bg-white border border-line rounded-3xl p-7 shadow-card flex flex-col justify-between">
+          <div>
+            <!-- Top Row: Icon + Status Badge -->
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#D8E7FE] flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M9.5 11.5L13 8.5M26.5 11.5L23 8.5" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+                  <circle cx="18" cy="19" r="9" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+                  <path d="M18 14.2V19L21.2 21" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12.5 26.8L11 29M23.5 26.8L25 29" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#3B82F6]"></span>
+                Closed Testing
+              </span>
+            </div>
+
+            <!-- Title & Description -->
+            <h2 class="font-display font-bold text-xl tracking-tight text-ink">
+              Zen Alarm &amp; Routine
+            </h2>
+            <p class="mt-2.5 text-[15px] text-muted leading-relaxed">
+              Local-first morning alarms paired with gentle wake-up missions and mindful routine streaks—all stored privately on your device.
+            </p>
+          </div>
+
+          <!-- Action Button + Legal Links -->
+          <div class="mt-7 pt-5 border-t border-line/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <a href="#contact" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-medium bg-white text-ink border border-ink/20 hover:border-ink hover:bg-ink hover:text-white transition-all">
+              Join Closed Test
+            </a>
+            <div class="flex items-center justify-center sm:justify-end gap-2 text-xs text-muted">
+              <a href="zen-alarm/privacy.html" class="hover:text-ink underline decoration-line underline-offset-4 transition-colors">Privacy Policy</a>
+              <span aria-hidden="true">·</span>
+              <a href="zen-alarm/terms.html" class="hover:text-ink underline decoration-line underline-offset-4 transition-colors">Terms of Service</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Mushroom Odyssey (Game) -->
+        <article id="card-mushroom" data-category="game" class="project-card bg-white border border-line rounded-3xl p-7 shadow-card flex flex-col justify-between">
+          <div>
+            <!-- Top Row: Icon + Status Badge -->
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-12 h-12 rounded-2xl bg-[#FEF2F2] border border-[#F9DFDF] flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M14 20.5H22V25.5C22 27.1569 20.6569 28.5 19 28.5H17C15.3431 28.5 14 27.1569 14 25.5V20.5Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8"/>
+                  <path d="M7.5 19.5C7.5 12.8 12.2 8.5 18 8.5C23.8 8.5 28.5 12.8 28.5 19.5C28.5 20.6 27.6 21.5 26.5 21.5H9.5C8.4 21.5 7.5 20.6 7.5 19.5Z" fill="#E11D48" stroke="#111111" stroke-width="1.8"/>
+                  <circle cx="14" cy="14.5" r="2.1" fill="#FFFFFF"/>
+                  <circle cx="22.5" cy="15.8" r="1.7" fill="#FFFFFF"/>
+                  <circle cx="18.2" cy="11.8" r="1.2" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#A1A1AA]"></span>
+                Concept
+              </span>
+            </div>
+
+            <!-- Title & Description -->
+            <h2 class="font-display font-bold text-xl tracking-tight text-ink">
+              Mushroom Odyssey
+            </h2>
+            <p class="mt-2.5 text-[15px] text-muted leading-relaxed">
+              A cozy Zelda-inspired mushroom platformer crafted in Godot, focused on woodland exploration, tiny puzzles, and relaxed pacing.
+            </p>
+          </div>
+
+          <!-- Action Button + Legal Links -->
+          <div class="mt-7 pt-5 border-t border-line/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <span class="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-medium bg-[#F4F4F5] text-ink border border-line select-none">
+              Coming Soon
+            </span>
+            <div class="flex items-center justify-center sm:justify-end gap-2 text-xs text-muted">
+              <a href="mushroom-odyssey/privacy.html" class="hover:text-ink underline decoration-line underline-offset-4 transition-colors">Privacy Policy</a>
+              <span aria-hidden="true">·</span>
+              <a href="mushroom-odyssey/terms.html" class="hover:text-ink underline decoration-line underline-offset-4 transition-colors">Terms of Service</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Centered Footer / Contact Section -->
+  <footer id="contact" class="border-t border-line bg-white/70 backdrop-blur-sm">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 py-14 text-center">
+      <p class="text-sm sm:text-base font-medium text-ink">
+        Have feedback, bug reports, or questions?
+      </p>
+
+      <!-- Click-to-Copy Email Pill -->
+      <div class="mt-5">
+        <button type="button" id="copy-email-btn" data-email="support@mobyteslab.com" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-white border border-line shadow-sm hover:border-ink/40 hover:shadow-card transition-all text-sm font-medium text-ink group focus:outline-none focus:ring-2 focus:ring-ink/20">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted group-hover:text-ink transition-colors" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+          <span>support@mobyteslab.com</span>
+          <span class="text-xs text-muted border-l border-line pl-2.5 group-hover:text-ink transition-colors">Copy</span>
+        </button>
+      </div>
+
+      <p class="mt-10 text-xs text-muted">
+        &copy; 2026 MooByte Labs
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification for Copy Feedback -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 px-4 py-2.5 rounded-full bg-ink text-white text-xs font-medium shadow-pill flex items-center gap-2" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#34D399]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span>Email copied to clipboard</span>
+  </div>
+
+  <!-- Interactive Filtering, Hero Icon Scroll & Copy-to-Clipboard Logic -->
+  <script>
+    (function () {
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const projectCards = document.querySelectorAll('.project-card');
+      const heroIconButtons = document.querySelectorAll('.hero-icon-btn');
+      const copyEmailBtn = document.getElementById('copy-email-btn');
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+
+      /**
+       * Filters project cards by category with smooth fade/scale transition.
+       */
+      function applyFilter(filter) {
+        // Update segmented pill button styles
+        filterButtons.forEach((btn) => {
+          const isActive = btn.dataset.filter === filter;
+          btn.setAttribute('aria-selected', String(isActive));
+          if (isActive) {
+            btn.classList.add('bg-ink', 'text-white', 'shadow-pill');
+            btn.classList.remove('text-muted', 'hover:text-ink');
+          } else {
+            btn.classList.remove('bg-ink', 'text-white', 'shadow-pill');
+            btn.classList.add('text-muted', 'hover:text-ink');
+          }
+        });
+
+        // Show/hide cards with entrance animation
+        projectCards.forEach((card) => {
+          const matches = filter === 'all' || card.dataset.category === filter;
+          card.classList.remove('is-entering');
+
+          if (matches) {
+            card.classList.remove('is-hidden');
+            // Force reflow to restart animation cleanly
+            void card.offsetWidth;
+            card.classList.add('is-entering');
+          } else {
+            card.classList.add('is-hidden');
+          }
+        });
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+      });
+
+      /**
+       * Smoothly scrolls from a hero icon to its matching card and pulses it.
+       */
+      heroIconButtons.forEach((iconBtn) => {
+        iconBtn.addEventListener('click', () => {
+          const targetId = iconBtn.dataset.target;
+          const targetCard = document.getElementById(targetId);
+          if (!targetCard) return;
+
+          // Ensure the card is visible by switching filter to "All" if hidden
+          if (targetCard.classList.contains('is-hidden')) {
+            applyFilter('all');
+          }
+
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetCard.classList.remove('card-highlight');
+          void targetCard.offsetWidth;
+          targetCard.classList.add('card-highlight');
+        });
+      });
+
+      /**
+       * Shows a subtle toast message at the bottom of the screen.
+       */
+      function showToast(message) {
+        const textEl = toast.querySelector('span');
+        if (textEl) textEl.textContent = message;
+
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-4');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      /**
+       * Copies the support email using execCommand for broad iframe compatibility.
+       */
+      if (copyEmailBtn) {
+        copyEmailBtn.addEventListener('click', () => {
+          const email = copyEmailBtn.dataset.email || 'support@mobyteslab.com';
+          try {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = email;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'absolute';
+            tempInput.style.left = '-9999px';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Copied ' + email);
+          } catch (err) {
+            showToast('Email: ' + email);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
